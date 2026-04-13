@@ -1,0 +1,32 @@
+-- bullet_spawner.script
+
+function init(self)
+	-- 必须获取输入焦点，否则监听不到点击
+	msg.post(".", "acquire_input_focus")
+end
+
+function on_input(self, action_id, action)
+	-- 判断是否点击了鼠标左键或触摸屏
+	if action_id == hash("touch") and action.pressed then
+
+		-- 1. 获取发射起始点（即 spawner 的当前位置）
+		local spawner_pos = go.get_world_position()
+
+		-- 2. 获取鼠标点击的目标点
+		-- 注意：在没有摄像机脚本的情况下，action.x/y 就是屏幕世界坐标
+		local target_pos = vmath.vector3(action.x, action.y, 0)
+
+		-- 3. 计算方向向量 (目标点 - 起始点) 并归一化（使其长度为1）
+		local direction = target_pos - spawner_pos
+		if vmath.length(direction) > 0 then
+			direction = vmath.normalize(direction)
+		end
+
+		-- 4. 使用 Factory 创建子弹
+		-- 我们将计算好的 direction 传递给子弹脚本中的 go.property
+		local props = { direction = direction }
+		factory.create("#bullet_factory", spawner_pos, nil, props)
+
+		print("Fire bullet towards: " .. tostring(target_pos))
+	end
+end
